@@ -22,7 +22,7 @@ import {PinIcon} from '@sanity/icons/Pin'
 import {HelpCircleIcon} from '@sanity/icons/HelpCircle'
 import {ArrowRightIcon} from '@sanity/icons/ArrowRight'
 import {EarthGlobeIcon} from '@sanity/icons/EarthGlobe'
-import {LANGUAGES} from '../schemaTypes/languages'
+import {LANGUAGES, I18N_TYPES} from '../schemaTypes/languages'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Colecciones CMS — mismo nombre y orden que en el CMS de Webflow
@@ -110,7 +110,7 @@ export const CMS_COLLECTIONS: CmsCollection[] = [
 const filterFor = (c: CmsCollection) => `_type == "${c.type}"${c.filter ? ` && ${c.filter}` : ''}`
 
 // Tipos con versión EN / ES (@sanity/document-internationalization)
-const I18N = new Set(['servicePage', 'post', 'practiceArea', 'practiceAreaCategory', 'blogCategory', 'faq', 'page'])
+const I18N = new Set(I18N_TYPES)
 const isI18n = (c: CmsCollection) => I18N.has(c.type)
 
 // Cuenta ítems como Webflow: cada documento una sola vez (publicado o solo borrador),

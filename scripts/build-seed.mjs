@@ -61,8 +61,8 @@ team.forEach(([name, role, roleEs, linkedin], i) =>
 )
 
 // ---------- Casos ----------
-add({_id: 'case-harcum', _type: 'caseStudy', institution: 'Harcum College', slug: slug('harcum-college'), summary: 'Leading the implementation of Student First, its new SIS.', platforms: [ref('partner-student-first')], orderRank: 1})
-add({_id: 'case-westcliff', _type: 'caseStudy', institution: 'Westcliff University', slug: slug('westcliff-university'), summary: 'Project and change management for its Student First implementation.', platforms: [ref('partner-student-first')], orderRank: 2})
+add({_id: 'case-harcum', _type: 'caseStudy', language: 'en', institution: 'Harcum College', slug: slug('harcum-college'), summary: 'Leading the implementation of Student First, its new SIS.', platforms: [ref('partner-student-first')], orderRank: 1})
+add({_id: 'case-westcliff', _type: 'caseStudy', language: 'en', institution: 'Westcliff University', slug: slug('westcliff-university'), summary: 'Project and change management for its Student First implementation.', platforms: [ref('partner-student-first')], orderRank: 2})
 
 // ---------- Blog categories ----------
 const cats = [

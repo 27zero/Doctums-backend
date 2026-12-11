@@ -1,6 +1,6 @@
 import {defineField, defineType} from 'sanity'
 import {CaseIcon} from '@sanity/icons/Case'
-import {legacyUrlField, docGroups} from './_shared'
+import {languageField, slugField, legacyUrlField, docGroups, publishedAtField, updatedAtField} from './_shared'
 
 // Colección "Case Studies" de Webflow (/case-studies/*) + tarjetas "Partnerships you can trust"
 export const caseStudy = defineType({
@@ -10,8 +10,11 @@ export const caseStudy = defineType({
   icon: CaseIcon,
   groups: docGroups,
   fields: [
+    languageField,
     defineField({name: 'institution', title: 'Institución', type: 'string', validation: (r) => r.required(), group: 'content'}),
-    defineField({name: 'slug', title: 'Slug', type: 'slug', options: {source: 'institution'}, group: 'content'}),
+    {...slugField('institution'), group: 'content'},
+    publishedAtField,
+    updatedAtField,
     defineField({name: 'country', title: 'País', type: 'string', group: 'content'}),
     defineField({name: 'logo', title: 'Logo', type: 'imageWithAlt', group: 'content'}),
     defineField({name: 'mainImage', title: 'Imagen principal', type: 'imageWithAlt', group: 'content'}),
@@ -27,5 +30,8 @@ export const caseStudy = defineType({
     legacyUrlField,
     defineField({name: 'webflow', title: 'Webflow (migración)', type: 'webflowMeta', hidden: ({value}) => !value}),
   ],
-  preview: {select: {title: 'institution', subtitle: 'country', media: 'logo'}},
+  preview: {
+    select: {title: 'institution', country: 'country', media: 'logo', lang: 'language'},
+    prepare: ({title, country, media, lang}) => ({title, media, subtitle: [(lang || '').toUpperCase(), country].filter(Boolean).join(' · ')}),
+  },
 })

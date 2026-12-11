@@ -55,7 +55,7 @@ const blockContentType = ptSchema.get('holder').fields.find((f) => f.name === 'b
 // uploads-ssl.webflow.com es el dominio antiguo del CDN de Webflow (mismas rutas en cdn.prod.website-files.com)
 const fixUrl = (u) => (u || '').trim().replace('https://uploads-ssl.webflow.com/', 'https://cdn.prod.website-files.com/')
 const image = (url, alt) => (url && url.trim() ? {_type: 'imageWithAlt', _sanityAsset: `image@${fixUrl(url)}`, ...(alt ? {alt: alt.trim()} : {})} : undefined)
-const plainImage = (url) => (url && url.trim() ? {_type: 'image', _sanityAsset: `image@${fixUrl(url)}`} : undefined)
+const plainImage = (url, alt) => (url && url.trim() ? {_type: 'image', _sanityAsset: `image@${fixUrl(url)}`, ...(alt ? {alt: alt.trim()} : {})} : undefined)
 const embedUrl = (src) => (src.startsWith('//') ? `https:${src}` : src)
 
 const rules = [
@@ -261,7 +261,7 @@ const M = {
     language: 'en',
     title: v(row, 'Name (Title)'),
     slug: slug(row.Slug),
-    image: image(v(row, 'Category Image')),
+    image: image(v(row, 'Category Image'), v(row, 'Name (Title)')),
     legacyUrl: `/blog-category/${row.Slug}`,
   }),
 
@@ -272,7 +272,7 @@ const M = {
     title: v(row, 'Name (Title)'),
     slug: slug(row.Slug),
     cardImage: image(v(row, 'Card Image'), v(row, 'Name (Title)')),
-    icon: plainImage(v(row, 'Icon')),
+    icon: plainImage(v(row, 'Icon'), v(row, 'Name (Title)')),
     practiceAreas: refs('practiceAreas', v(row, 'Practices Areas'), row.Slug),
     description: v(row, 'Advisory Services - Description'),
     legacyUrl: `/practice-area-category/${row.Slug}`,
@@ -379,7 +379,9 @@ const M = {
     _id: idFor('caseStudies', row),
     _type: 'caseStudy',
     institution: v(row, 'Name') || v(row, 'Name (Title)') || v(row, 'Title'),
+    language: 'en',
     slug: slug(row.Slug),
+    publishedAt: date(v(row, 'Published On')) || date(v(row, 'Created On')),
     legacyUrl: `/case-studies/${row.Slug}`,
     // TODO: mapear columnas propias cuando esté el CSV "Case Studies" (se listan en el reporte)
   }),
@@ -391,7 +393,7 @@ const M = {
       const id = safeId(resolveId('caseStudy', {slug: caseSlug}, `case-${caseSlug}`), {'Item ID': caseSlug.slice(0, 40)})
       register('caseStudies', caseSlug, id, false)
       const pretty = caseSlug.split('---').map((p) => p.split('-').map((w) => (w.length <= 3 && /^(of|the|and)$/.test(w) ? w : w[0].toUpperCase() + w.slice(1))).join(' ')).join(' – ')
-      docs.set(id, {_id: id, _type: 'caseStudy', institution: pretty.replace(/^Ollu\b/, 'OLLU').replace(/^Uvm\b/, 'UVM').replace(/^Duoc\b/, 'DUOC'), slug: slug(caseSlug), legacyUrl: `/case-studies/${caseSlug}`})
+      docs.set(id, {_id: id, _type: 'caseStudy', language: 'en', institution: pretty.replace(/^Ollu\b/, 'OLLU').replace(/^Uvm\b/, 'UVM').replace(/^Duoc\b/, 'DUOC'), slug: slug(caseSlug), legacyUrl: `/case-studies/${caseSlug}`})
       createdCaseStubs.add(caseSlug)
     }
     return {
@@ -442,8 +444,8 @@ const M = {
       university:
         v(row, 'University Image') || v(row, 'University Logo') || v(row, 'University Description')
           ? {
-              image: image(v(row, 'University Image')),
-              logo: image(v(row, 'University Logo')),
+              image: image(v(row, 'University Image'), v(row, 'University Highlights Title') || title),
+              logo: image(v(row, 'University Logo'), `${v(row, 'University Highlights Title') || title} logo`),
               highlightsTitle: v(row, 'University Highlights Title'),
               location: v(row, 'University Location'),
               description: v(row, 'University Description'),
@@ -499,6 +501,15 @@ writeFileSync(OUT, all.map((d) => JSON.stringify(d)).join('\n') + '\n')
 const byType = {}
 all.forEach((d) => (byType[d._type] = (byType[d._type] || 0) + 1))
 const images = all.map((d) => JSON.stringify(d).match(/"_sanityAsset":"image@[^"]+"/g) || []).flat()
+// Imágenes sin texto alternativo (obligatorio en el Studio: no se podrán publicar hasta completarlo)
+const missingAlt = []
+const walkAlt = (node, docId, path) => {
+  if (Array.isArray(node)) return node.forEach((n, i) => walkAlt(n, docId, `${path}[${n?._key ? `_key=="${n._key}"` : i}]`))
+  if (!node || typeof node !== 'object') return
+  if (node._sanityAsset && !node.alt) missingAlt.push(`${docId} → ${path.replace(/^\./, '')}`)
+  Object.entries(node).forEach(([k, val]) => walkAlt(val, docId, `${path}.${k}`))
+}
+all.forEach((d) => walkAlt(d, d._id, ''))
 const L = ['# Reporte de importación Webflow → Sanity', '', `Generado: ${new Date().toISOString()}`, '', '## Colecciones', '', '| Colección | Archivo | Ítems | Borradores |', '|---|---|---|---|']
 stats.forEach((s) => L.push(`| ${s.coll} | ${s.file} | ${s.n} | ${s.drafts} |`))
 L.push('', '## Documentos generados', '', '| Tipo | Cantidad |', '|---|---|', ...Object.entries(byType).map(([t, n]) => `| ${t} | ${n} |`))
@@ -508,10 +519,12 @@ if (createdCaseStubs.size)
 const missingColl = Object.keys(COLLECTIONS).filter((c) => !data[c])
 if (missingColl.length) L.push('## Colecciones no incluidas en la exportación', '', ...missingColl.map((c) => `- ${c}`), '')
 if (unknown.length) L.push('## CSV no reconocidos (no importados)', '', ...unknown.map((u) => `- **${u.file}** (${u.rows} filas): ${u.columns.join(', ')}`), '')
+if (missingAlt.length) L.push('## Imágenes sin texto alternativo', '', `${missingAlt.length} imágenes no traen alt desde Webflow. Hay que completarlo en el Studio antes de publicar:`, '', ...missingAlt.map((m) => `- \`${m}\``), '')
 if (missingRefs.length) L.push('## Referencias no encontradas', '', ...[...new Set(missingRefs)].map((r) => `- ${r}`), '')
 writeFileSync(REPORT, L.join('\n'))
 
 console.log(stats.map((s) => `✔ ${s.coll.padEnd(22)} ${String(s.n).padStart(4)}${s.drafts ? ` (${s.drafts} borrador/es)` : ''}`).join('\n'))
 console.log(`→ ${all.length} documentos, ${new Set(images).size} imágenes únicas → ${OUT}`)
 if (missingRefs.length) console.log(`⚠ ${new Set(missingRefs).size} referencias no encontradas — ver ${REPORT}`)
+if (missingAlt.length) console.log(`⚠ ${missingAlt.length} imágenes sin texto alternativo — ver ${REPORT}`)
 if (createdCaseStubs.size) console.log(`⚠ ${createdCaseStubs.size} casos de estudio creados como base (falta CSV "Case Studies")`)

@@ -1,6 +1,7 @@
 import {defineField, defineType} from 'sanity'
 import {CogIcon} from '@sanity/icons/Cog'
 import {singletonLanguageField as languageField} from './_shared'
+import {altField} from '../objects/imageWithAlt'
 
 export const siteSettings = defineType({
   name: 'siteSettings',
@@ -18,8 +19,8 @@ export const siteSettings = defineType({
     languageField,
     defineField({name: 'title', title: 'Nombre del sitio', type: 'string', group: 'general'}),
     defineField({name: 'tagline', title: 'Tagline', type: 'string', group: 'general'}),
-    defineField({name: 'logo', title: 'Logo', type: 'image', group: 'general'}),
-    defineField({name: 'logoDark', title: 'Logo (fondo oscuro)', type: 'image', group: 'general'}),
+    defineField({name: 'logo', title: 'Logo', type: 'image', fields: [altField], group: 'general'}),
+    defineField({name: 'logoDark', title: 'Logo (fondo oscuro)', type: 'image', fields: [altField], group: 'general'}),
     defineField({name: 'favicon', title: 'Favicon', type: 'image', group: 'general'}),
     defineField({name: 'homePage', title: 'Página de inicio', type: 'reference', to: [{type: 'page'}], group: 'general'}),
     defineField({name: 'blogPage', title: 'Página del blog', type: 'reference', to: [{type: 'page'}], group: 'general'}),
