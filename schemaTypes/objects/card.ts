@@ -1,4 +1,5 @@
 import {defineField, defineType} from 'sanity'
+import {altField} from './imageWithAlt'
 
 // Tarjeta genérica: servicios, features "Why Teams Choose Doctums", ofertas IA, plataformas...
 export const card = defineType({
@@ -6,7 +7,7 @@ export const card = defineType({
   title: 'Tarjeta',
   type: 'object',
   fields: [
-    defineField({name: 'icon', title: 'Ícono', type: 'image'}),
+    defineField({name: 'icon', title: 'Ícono', type: 'image', fields: [altField]}),
     defineField({name: 'image', title: 'Imagen', type: 'imageWithAlt'}),
     defineField({name: 'eyebrow', title: 'Antetítulo', type: 'string'}),
     defineField({name: 'title', title: 'Título', type: 'string'}),

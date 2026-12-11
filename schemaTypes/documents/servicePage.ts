@@ -2,6 +2,7 @@ import {defineField, defineType} from 'sanity'
 import {PackageIcon} from '@sanity/icons/Package'
 import {pageBuilderMembers} from '../sections'
 import {languageField, slugField, legacyUrlField, docGroups} from './_shared'
+import {altField} from '../objects/imageWithAlt'
 
 export const SERVICE_GROUPS = [
   {title: 'Advisory & Optimization Services', value: 'advisory'},
@@ -27,13 +28,20 @@ export const servicePage = defineType({
     defineField({name: 'parent', title: 'Servicio padre', type: 'reference', to: [{type: 'servicePage'}], group: 'content', description: 'Ej: "Change Management" → padre "Advisory & Optimization Services"'}),
     defineField({name: 'isHub', title: 'Es página hub de una línea', type: 'boolean', initialValue: false, group: 'content'}),
     defineField({name: 'summary', title: 'Resumen (para tarjetas y menús)', type: 'text', rows: 3, group: 'content'}),
-    defineField({name: 'icon', title: 'Ícono', type: 'image', group: 'content'}),
+    defineField({name: 'icon', title: 'Ícono', type: 'image', fields: [altField], group: 'content'}),
     defineField({name: 'cardImage', title: 'Imagen de tarjeta', type: 'imageWithAlt', group: 'content'}),
     defineField({name: 'platforms', title: 'Plataformas relacionadas', type: 'array', of: [{type: 'reference', to: [{type: 'partner'}]}], group: 'content'}),
     defineField({name: 'practiceAreas', title: 'Áreas de práctica relacionadas', type: 'array', of: [{type: 'reference', to: [{type: 'practiceArea'}]}], group: 'content'}),
     defineField({name: 'sections', title: 'Secciones', type: 'array', of: pageBuilderMembers, group: 'content'}),
     defineField({name: 'orderRank', title: 'Orden', type: 'number', group: 'content'}),
-    defineField({name: 'seo', title: 'SEO', type: 'seo', group: 'seo'}),
+    defineField({
+      name: 'seo',
+      title: 'SEO',
+      type: 'seo',
+      group: 'seo',
+      // La meta descripción es obligatoria en servicios (el objeto seo la valida cuando existe; esto cubre el caso vacío)
+      validation: (r) => r.custom((v: any) => (v ? true : 'La meta descripción es obligatoria en servicios')),
+    }),
     legacyUrlField,
     defineField({name: 'template', title: 'Plantilla (Webflow)', type: 'string', options: {list: ['Template 1', 'Template 2']}, group: 'content'}),
     defineField({name: 'bannerImage', title: 'Banner Image', type: 'imageWithAlt', group: 'content'}),

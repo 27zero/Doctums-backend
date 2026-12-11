@@ -71,6 +71,10 @@ En sanity.io/manage → API → CORS origins agrega `http://localhost:3333` y la
 | `faq` | Preguntas reutilizables |
 | `redirect` | 301 desde las URLs de Webflow |
 
+### SEO
+
+Cada tipo de contenido tiene una pestaña **SEO**: título SEO (60), meta descripción (155, obligatoria en servicios), canonical, casilla **Indexar en buscadores** (encendida por defecto), imagen para redes con texto alternativo y URL del sitio actual. Detalle de campos, reglas para el frontend, sitemap, hreflang y mapa de redirecciones en [`docs/SEO.md`](docs/SEO.md).
+
 ### Page builder (campo `sections`)
 
 `heroSection`, `statsSection`, `cardGridSection`, `textMediaSection`, `richTextSection`, `bulletListSection`,
@@ -88,7 +92,9 @@ Cada sección tiene antetítulo, título, intro, ancla, fondo (light/dark/brand/
 - [ ] Respuestas de las FAQs y textos largos marcados con `TODO`.
 - [ ] Revisar problemas del sitio actual: texto de relleno en áreas de práctica ("Here will be the practice areas…"),
       "Contact us" del nav y de /for-edtechs con `href="#"`, selector EN apuntando a `/old-home`.
-- [ ] Completar el mapa de redirecciones 301 con todas las URLs antiguas (campo `legacyUrl` de cada documento).
+- [ ] Completar el mapa de redirecciones 301 con todas las URLs antiguas (campo `legacyUrl` de cada documento): `npm run redirects:map`.
+- [ ] Ejecutar `npm run migrate:seo -- --no-dry-run` en el dataset (idioma y fecha en casos de éxito).
+- [ ] Completar meta descripciones de servicios, alt de imágenes y fechas reales de artículos (ver `docs/SEO.md`).
 # Doctums-backend
 
 ## Estructura del Studio (igual al CMS de Webflow)
@@ -98,7 +104,7 @@ El panel izquierdo empieza con **CMS Collections**, con las mismas colecciones, 
 Practice Area Categories · Practice Areas · Case Study Highlights · Case Studies · Team Members · For institutions - Advisory Services · For institutions - Solutions · For institutions - Ellucian Implementation Services · Blog Categories · Blogs · Partners
 
 - Las colecciones que comparten tipo en Sanity se separan así: **Team Members** = `person` con `isTeamMember`; **Advisory Services / Ellucian Implementation Services / Solutions** = ítems con el `webflow.collectionId` de esa colección; **Partners** = el resto de `partner`.
-- Las colecciones traducibles (Practice Area Categories, Practice Areas, Advisory Services, Ellucian Implementation Services, Blog Categories, Blogs) se abren en **English (US) / Español (LATAM) / Todos**, cada una con su conteo. Team Members, Case Studies, Case Study Highlights, Solutions y Partners no tienen idioma y se muestran directo.
+- Las colecciones traducibles (Practice Area Categories, Practice Areas, Case Studies, Advisory Services, Ellucian Implementation Services, Blog Categories, Blogs) se abren en **English (US) / Español (LATAM) / Todos**, cada una con su conteo. Las **Case Studies** también se separan por idioma. Team Members, Case Study Highlights, Solutions y Partners no tienen idioma y se muestran directo.
 - El botón **+** de cada colección usa una plantilla que deja el ítem nuevo dentro de esa colección (`sanity.config.ts → schema.templates`).
 - Debajo están **Sitio** (páginas, todos los servicios, FAQs, oficinas, personas) y **Configuración** (ajustes globales por idioma, redirecciones).
 - La definición está en `structure/index.ts` (`CMS_COLLECTIONS`).

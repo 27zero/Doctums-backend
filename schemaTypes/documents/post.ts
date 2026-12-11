@@ -1,6 +1,6 @@
 import {defineField, defineType} from 'sanity'
 import {EditIcon} from '@sanity/icons/Edit'
-import {languageField, slugField, legacyUrlField, docGroups} from './_shared'
+import {languageField, slugField, legacyUrlField, docGroups, publishedAtField, updatedAtField} from './_shared'
 
 export const post = defineType({
   name: 'post',
@@ -12,8 +12,17 @@ export const post = defineType({
     languageField,
     defineField({name: 'title', title: 'Título', type: 'string', validation: (r) => r.required(), group: 'content'}),
     {...slugField(), group: 'content'},
-    defineField({name: 'publishedAt', title: 'Fecha de publicación', type: 'datetime', initialValue: () => new Date().toISOString(), group: 'content'}),
-    defineField({name: 'authors', title: 'Autores', type: 'array', of: [{type: 'reference', to: [{type: 'person'}]}], group: 'content', description: 'Usa "Doctums Team" para artículos institucionales'}),
+    publishedAtField,
+    updatedAtField,
+    defineField({
+      name: 'authors',
+      title: 'Autores',
+      type: 'array',
+      of: [{type: 'reference', to: [{type: 'person'}]}],
+      group: 'content',
+      description: 'Obligatorio. El nombre, el cargo y la página de autor salen de la ficha de la persona. Usa "Doctums Team" para artículos institucionales.',
+      validation: (r) => r.required().min(1).error('Agrega al menos un autor'),
+    }),
     defineField({name: 'categories', title: 'Categorías', type: 'array', of: [{type: 'reference', to: [{type: 'blogCategory'}]}], group: 'content'}),
     defineField({name: 'featured', title: 'Featured Article', type: 'boolean', initialValue: false, group: 'content'}),
     defineField({name: 'excerpt', title: 'Extracto', type: 'text', rows: 3, validation: (r) => r.max(300), group: 'content'}),

@@ -10,6 +10,7 @@ export const I18N_TYPES = [
   'page',
   'servicePage',
   'post',
+  'caseStudy',
   'practiceArea',
   'practiceAreaCategory',
   'blogCategory',
